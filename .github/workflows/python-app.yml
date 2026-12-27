@@ -22,4 +22,4 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
       - name: Run Review Script
-        run: python .\scripts\review.py
+        run: python ./scripts/review.py
