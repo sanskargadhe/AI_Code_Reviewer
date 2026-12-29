@@ -10,7 +10,7 @@ def getDiff():
 
 def main():
     diff = getDiff()
-    prompt = f"Review the following code and provide feedback: \n\n{diff}"
+    prompt = f"Review the following code and provide feedback: \n\n Mandatory: provide the output in html that can use send in emails: \n\n{diff}"
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=prompt
