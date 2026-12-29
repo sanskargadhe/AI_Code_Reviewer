@@ -6,9 +6,18 @@ from email.message import EmailMessage
 
 client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
 
+
 def getDiff():
-    diff = subprocess.check_output(["git", "diff"],text=True)
-    return diff 
+    base_sha = os.getenv("BASE_SHA")
+    head_sha = os.getenv("HEAD_SHA")
+
+    diff = subprocess.check_output(
+        ["git", "diff", base_sha, head_sha, "--", "*.py"],
+        text=True
+    )
+
+    return diff
+ 
 
 def send_email(html_content):   
     msg = EmailMessage()
@@ -25,11 +34,32 @@ def send_email(html_content):
 
 def main():
     diff = getDiff()
-    prompt = f"Review the following code and provide feedback: \n\n Mandatory: provide the output in html that can use send in emails: \n\n{diff}"
+
+    if not diff.strip():
+        print("No Python code changes detected.")
+        return
+
+    prompt = f"""
+    Review the following code changes.
+
+    Provide:
+    1. Bugs and logical errors.
+    2. Code quality improvements.
+    3. Suggestions for optimization.
+    4. Security issues, if any.
+
+    Mandatory: Return the feedback in HTML format
+    suitable for sending through email.
+
+    Code changes:
+    {diff}
+    """
+
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=prompt
     )
+
     html = response.text
     send_email(html)
 
