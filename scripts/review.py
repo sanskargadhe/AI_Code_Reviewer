@@ -1,7 +1,7 @@
 import subprocess
 import os
 from google import genai
-import smtlib
+import smtplib
 from email.message import EmailMessage
 
 client = genai.Client(api_key=os.getenv("GOOGLE_API_KEY"))
